@@ -1,0 +1,1 @@
+maginthemer https://github.com/CarlosPalmaSantos/Dotfiles.git packaging/aur

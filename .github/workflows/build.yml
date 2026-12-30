@@ -1,0 +1,49 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [package-updated]
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: repo
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: pacman -Syu --noconfirm git github-cli
+      - uses: actions/checkout@v4
+      - name: Build what changed
+        run: |
+          gh release view repo >/dev/null 2>&1 ||
+            gh release create repo --title "pacman repo" --notes "magin pacman repository"
+          gh release view repo --json assets --jq '.assets[].name' >/tmp/published
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' >>/etc/sudoers
+          install -d -o builder /tmp/out
+          # PKGBUILDs do not get the token
+          env -u GH_TOKEN su builder -c 'bash scripts/build.sh /tmp/out /tmp/published'
+      - name: Publish
+        run: |
+          compgen -G '/tmp/out/*.pkg.tar.zst' >/dev/null || exit 0
+          mkdir /tmp/repo && cd /tmp/repo
+          # Keep the packages that did not change in the database
+          if grep -qx magin.db.tar.gz /tmp/published; then
+            gh release download repo -p magin.db.tar.gz -p magin.files.tar.gz
+          fi
+          cp /tmp/out/*.pkg.tar.zst .
+          repo-add magin.db.tar.gz ./*.pkg.tar.zst
+          # release assets cannot be symlinks
+          cp --remove-destination magin.db.tar.gz magin.db
+          cp --remove-destination magin.files.tar.gz magin.files
+          # packages first, so the database never points to a missing file
+          gh release upload repo ./*.pkg.tar.zst --clobber
+          gh release upload repo magin.db* magin.files* --clobber
