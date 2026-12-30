@@ -41,6 +41,12 @@ jobs:
           fi
           cp /tmp/out/*.pkg.tar.zst .
           repo-add magin.db.tar.gz ./*.pkg.tar.zst
+          # A renamed package says what it replaces: drop the old entry
+          for pkg in ./*.pkg.tar.zst; do
+            for old in $(bsdtar -xOf "$pkg" .PKGINFO | sed -n 's/^replaces = //p'); do
+              repo-remove magin.db.tar.gz "$old" || true
+            done
+          done
           # release assets cannot be symlinks
           cp --remove-destination magin.db.tar.gz magin.db
           cp --remove-destination magin.files.tar.gz magin.files

@@ -1,2 +1,2 @@
-maginthemer https://github.com/CarlosPalmaSantos/Dotfiles.git packaging/aur
+maginconfig https://github.com/CarlosPalmaSantos/Dotfiles.git packaging/aur
 magintype https://github.com/CarlosPalmaSantos/magintype.git packaging/aur
