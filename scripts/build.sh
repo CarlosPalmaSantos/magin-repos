@@ -11,8 +11,8 @@ while read -r name url path <&3; do
   cd "$work/$name/${path:-.}"
   # Descarga las fuentes y ejecuta pkgver(), sin compilar
   makepkg --nobuild --nodeps --noprepare
-  file=$(makepkg --packagelist | head -n1)
-  if grep -qxF "$(basename "$file")" "$published"; then
+  mapfile -t files < <(makepkg --packagelist)
+  if grep -qxF "$(basename "${files[0]}")" "$published"; then
     echo ">> $name sin cambios"
     continue
   fi
