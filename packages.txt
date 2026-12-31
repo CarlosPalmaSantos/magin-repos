@@ -1,2 +1,3 @@
 maginconfig https://github.com/CarlosPalmaSantos/Dotfiles.git packaging/aur
 magintype https://github.com/CarlosPalmaSantos/magintype.git packaging/aur
+mygamelist-tui https://github.com/CarlosPalmaSantos/mygamelist.git packaging/aur
